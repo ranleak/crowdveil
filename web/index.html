@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>crowdveil — Selective face privacy for multi-shot video</title>
+<link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">👁</span>
+    <div>
+      <h1>crowdveil</h1>
+      <p>Selective face privacy for multi-shot video</p>
+    </div>
+  </div>
+  <div class="topbar-meta">
+    <span id="apiKeyBadge" class="badge badge-warn" title="API key status">API key: none</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- Upload / start -->
+  <section id="uploadSection" class="card">
+    <h2>1 · Upload your video</h2>
+    <p class="hint">MP4, MOV, MKV, WebM, AVI, WMV, MPEG-TS, MXF, OGV, … (max <span id="maxSize">512</span> MB)</p>
+    <label id="dropzone" for="fileInput">
+      <input id="fileInput" type="file" accept="video/*,.mp4,.mov,.mkv,.webm,.avi,.wmv,.flv,.3gp,.ogv,.m4v,.mxf,.ts,.m2ts,.mpg,.mpeg" />
+      <div class="drop-inner">
+        <div class="drop-icon">🎞</div>
+        <div class="drop-text">Drag &amp; drop a video here or <span class="link">browse</span></div>
+        <div id="dropFileName" class="drop-name"></div>
+      </div>
+    </label>
+    <button id="startBtn" class="btn btn-primary" disabled>Start discovery</button>
+    <p id="uploadError" class="error"></p>
+  </section>
+
+  <!-- Discovery / selection -->
+  <section id="discoverySection" class="card" hidden>
+    <h2>2 · Face discovery</h2>
+    <div class="status-row">
+      <span id="jobStatusChip" class="chip">queued</span>
+      <span id="jobProgress" class="progress-text"></span>
+    </div>
+    <div class="progress"><div id="progressBar" class="progress-fill"></div></div>
+    <p id="discoveryError" class="error"></p>
+
+    <div id="noFacesWarning" class="warn" hidden>
+      <strong>No faces detected.</strong> This video may contain no faces, or detection was too conservative.
+      Try re-uploading a sharper, higher-resolution video. No blurring is possible for an empty detection set,
+      so Phase 2 will not be started — delete this job and upload a different video.
+    </div>
+
+    <div id="entitiesWrap">
+      <div class="entities-head">
+        <h3 id="entitiesTitle">Detected identities</h3>
+        <p class="hint small-note">Click "Merge…" on two clusters to combine them.</p>
+      </div>
+      <div id="entitiesGrid" class="entities-grid"></div>
+      <div id="unmatchedBox" class="unmatched-box" hidden>
+        <strong>Unmatched / low-confidence tracklets</strong>
+        <ul id="unmatchedList"></ul>
+      </div>
+    </div>
+
+    <!-- Selection -->
+    <form id="selectForm" class="selection">
+      <h3>Face selection</h3>
+      <fieldset class="modes">
+        <legend>Mode</legend>
+        <label><input type="radio" name="mode" value="selected" checked /> Blur selected identities</label>
+        <label><input type="radio" name="mode" value="keep_one" /> Keep one (blur everything else)</label>
+      </fieldset>
+
+      <div id="selectedModeTools">
+        <p class="hint">Tick the identities you want to blur above.</p>
+      </div>
+
+      <div id="keepOneTools" hidden>
+        <p class="hint">Choose the single identity to KEEP unblurred — everyone else is blurred automatically.</p>
+        <select id="keepOneSelect" class="select"></select>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="lbl" for="blurStyle">Blur style</label>
+          <select id="blurStyle" class="select">
+            <option value="gaussian">Strong Gaussian blur</option>
+            <option value="pixelate">Pixelation / mosaic</option>
+            <option value="mask">Solid mask</option>
+          </select>
+        </div>
+        <div class="strict-cell">
+          <label class="checkbox"><input type="checkbox" id="strictToggle" />
+            <span>Strict: also blur low-confidence / unmatched faces</span></label>
+        </div>
+      </div>
+
+      <button type="submit" id="submitSelect" class="btn btn-primary">Blur &amp; export</button>
+      <p id="selectionError" class="error"></p>
+    </form>
+  </section>
+
+  <!-- Output -->
+  <section id="outputSection" class="card" hidden>
+    <h2>3 · Output</h2>
+    <div id="outputStatusChip" class="chip">encoding</div>
+    <p id="outputProgress" class="progress-text"></p>
+    <div class="video-wrap">
+      <video id="preview" controls preload="metadata" poster=""></video>
+    </div>
+    <div class="actions">
+      <a id="downloadLink" class="btn btn-primary" href="#" download>Download MP4</a>
+      <button id="deleteBtn" class="btn btn-danger">Delete job &amp; data</button>
+    </div>
+    <details class="results">
+      <summary>Job metadata</summary>
+      <pre id="resultsJson"></pre>
+    </details>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>crowdveil · Selective face privacy for multi-shot video · GPU phase 2 runs in the cloud</p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

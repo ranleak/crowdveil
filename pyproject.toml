@@ -1,0 +1,58 @@
+[project]
+name = "crowdveil"
+version = "0.1.0"
+description = "Selective face privacy for multi-shot video — GPU-accelerated video face anonymizer on Modal."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "MIT" }
+authors = [{ name = "crowdveil contributors" }]
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.7,<3",
+    "uvicorn[standard]>=0.30",
+    "modal>=1.7,<2",
+]
+
+[project.scripts]
+crowdveil = "crowdveil.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["crowdveil"]
+
+# GPU / ML dependencies — installed ONLY in the GPU Modal image.
+[dependency-groups]
+ml = [
+    "torch==2.2.2",
+    "torchvision==0.17.2",
+    "facenet-pytorch==2.6.0",
+    "numpy>=1.26,<2.0",
+    "Pillow>=10.2,<10.3",
+    "opencv-python-headless>=4.10,<4.11",
+    "av>=14.0,<20",
+    "onnxruntime>=1.18,<2",
+]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "httpx>=0.27",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "slow: marks heavy tests that may use optional assets",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]
