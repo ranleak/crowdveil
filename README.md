@@ -30,7 +30,7 @@ The web UI (served by the same FastAPI app) lets you upload a video, review disc
 │                                                                    │
 │  GPU sub-functions (L4, shared image)                                   │
 │  · Phase 1: decode → scene-cut scan → YuNet detection → shot-aware    │
-│    tracking → embedding keyframes → ArcFace-class clusters → tracks  │
+│    tracking → embedding keyframes → cosine clusters → tracks       │
 │  · Phase 2: cached tracks → ROI blur → NVENC encode → output.mp4      │
 │                                                                    │
 │  Modal Volume (crowdveil-data)                                         │
@@ -88,7 +88,7 @@ The dedicated GPU sub-function runs on **L4** (Ada Lovelace, 24 GB, Modal `gpu="
 | H.264 / H.265 | ffmpeg | | GPL / (libx264) GPL | use `h264_nvenc` (NVENC) for hardware, `libx264` fallback (CPU) |
 | AV1 | ffmpeg | | GPL / (libsvtav1) ISC | `av1_nvenc` (hardware) preferred, `libsvtav1` fallback (CPU) |
 
-If you want fully permissive weights for commercial redistribution, **drop FaceNet and use SCRFD + ArcFace with the InsightFace ONNX weights** (Code: MIT; weights: non-commercial research-only) and document the restriction in your deployment — OR drop FaceNet and keep scRFD-only with a different permissive embedding model — see the README's "Production-grade alternatives" note. The default pipeline is honest about what is and isn't commercially licensed.
+If you want fully permissive weights for commercial redistribution, **drop FaceNet and use SCRFD + ArcFace with the InsightFace ONNX weights** (Code: MIT; weights: non-commercial research-only) and document the restriction in your deployment — The default pipeline is honest about what is and isn't commercially licensed.
 
 **Known limitations of the chosen models**
 
